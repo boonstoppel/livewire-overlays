@@ -182,6 +182,17 @@ window.createLivewireOverlayController = function ({
             if (this.stack[this.stack.length - 1] !== id) {
                 this.stack.push(id);
             }
+
+            this.focusPanel();
+        },
+
+        focusPanel() {
+            this.$nextTick(() => {
+                const panel = this.$refs.activePanel;
+                if (panel && !panel.contains(document.activeElement)) {
+                    panel.focus({ preventScroll: true });
+                }
+            });
         },
 
         swapInActivePanel() {
@@ -193,6 +204,8 @@ window.createLivewireOverlayController = function ({
             if (initialTab && this.activeId) {
                 this.tabsByInstance[this.activeId] = initialTab;
             }
+
+            this.focusPanel();
 
             this.$nextTick(() => {
                 const panel = this.$refs.activePanel;
@@ -290,6 +303,7 @@ window.createLivewireOverlayController = function ({
                 }
                 this.activeId = previousId;
                 this.sizeClass = this.attribute('sizeClass');
+                this.$refs.activePanel?.focus({ preventScroll: true });
                 return;
             }
 

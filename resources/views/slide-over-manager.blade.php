@@ -28,7 +28,9 @@
             x-transition:leave-start="translate-x-0"
             x-transition:leave-end="translate-x-full"
             x-bind:class="sizeClass"
-            x-trap.inert.noscroll="Boolean(behavior('trap-focus')) && open"
+            x-trap.inert.noscroll.noautofocus="Boolean(behavior('trap-focus')) && open"
+            x-ref="activePanel"
+            tabindex="-1"
             class="lo-slide-over-panel"
         >
             @foreach ($instances as $id => $instance)

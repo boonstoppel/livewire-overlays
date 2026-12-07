@@ -43,7 +43,8 @@
                 x-show="open && visible && ! pending"
                 x-ref="activePanel"
                 x-bind:class="sizeClass"
-                x-trap.inert.noscroll="Boolean(behavior('trap-focus')) && open"
+                x-trap.inert.noscroll.noautofocus="Boolean(behavior('trap-focus')) && open"
+                tabindex="-1"
                 class="lo-modal-panel"
             >
                 @foreach ($instances as $id => $instance)
