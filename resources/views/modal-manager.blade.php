@@ -40,7 +40,7 @@
     <div class="lo-modal-viewport">
         <div class="lo-modal-stage">
             <div
-                x-show="open && visible && ! pending"
+                x-bind:hidden="! (open && visible && ! pending)"
                 x-ref="activePanel"
                 x-bind:class="sizeClass"
                 x-trap.inert.noscroll.noautofocus="Boolean(behavior('trap-focus')) && open"
@@ -50,7 +50,7 @@
                 @foreach ($instances as $id => $instance)
                     <div
                         x-on:click.outside="closeOn('close-on-backdrop-click')"
-                        x-show.immediate="activeId === '{{ $id }}'"
+                        x-bind:hidden="activeId !== '{{ $id }}'"
                         x-ref="{{ $id }}"
                         wire:key="{{ $id }}"
                     >
