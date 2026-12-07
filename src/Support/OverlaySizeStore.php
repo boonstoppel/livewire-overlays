@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Cache;
 
 class OverlaySizeStore
 {
-    private const KEY_PATTERN = '/^[a-z0-9._-]+:[a-z0-9_-]+$/i';
+    private const KEY_PATTERN = '/^[a-z0-9._-]+:[a-z][a-z0-9_-]*$/i';
 
     /**
      * @return array<string, array{width: int, height: int}>
