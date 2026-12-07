@@ -135,11 +135,10 @@ window.createLivewireOverlayController = function ({
             if (!config) {
                 return null;
             }
-            const entityId = args?.[config.id_argument] ?? 'new';
             const defaultTab = Object.keys(config.tabs || {})[0] || 'default';
             const tab = tabOverride || args?.tab || defaultTab;
             return {
-                key: `${component}:${entityId}:${tab}`,
+                key: `${component}:${tab}`,
                 tab,
             };
         },

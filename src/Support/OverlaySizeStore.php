@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Cache;
 
 class OverlaySizeStore
 {
-    private const KEY_PATTERN = '/^[a-z0-9._-]+:[a-z0-9_-]+(?::[a-z0-9_-]+)?$/i';
+    private const KEY_PATTERN = '/^[a-z0-9._-]+:[a-z0-9_-]+$/i';
 
     /**
      * @return array<string, array{width: int, height: int}>
@@ -21,7 +21,15 @@ class OverlaySizeStore
         return rescue(function () use ($userId): array {
             $stored = $this->cache()->get(self::cacheKey($userId));
 
-            return is_array($stored) ? $stored : [];
+            if (! is_array($stored)) {
+                return [];
+            }
+
+            return array_filter(
+                $stored,
+                fn (mixed $key): bool => is_string($key) && preg_match(self::KEY_PATTERN, $key) === 1,
+                ARRAY_FILTER_USE_KEY,
+            );
         }, [], report: false);
     }
 

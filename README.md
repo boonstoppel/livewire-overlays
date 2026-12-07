@@ -347,9 +347,6 @@ Register these modals in `config/livewire-overlays.php` under `previews`:
 ```php
 'previews' => [
     'characters.character-edit-modal' => [
-        // The mount() argument that identifies the record (used for size memory).
-        'id_argument' => 'characterId',
-
         // Tabs in display order: tab name => Flux icon name.
         // The first tab is the default when no `tab` argument is passed.
         'tabs' => [
@@ -398,7 +395,7 @@ Pressing Escape or Close while the skeleton is showing cancels the opening.
 
 ## Size memory
 
-For modals listed under `previews`, the package measures the panel while it's open. It stores the size per user under the key `component:recordId:tab`. On close it posts the new sizes to `POST /livewire-overlays/sizes`, a route the package registers with `web` and `auth` middleware. The next time that modal opens on that tab, the skeleton and the real modal start at the remembered size.
+For modals listed under `previews`, the package measures the panel while it's open. It stores the size per user under the key `component:tab`, so every record of that modal shares one size per tab. Sizes stored under older keys are ignored. On close it posts the new sizes to `POST /livewire-overlays/sizes`, a route the package registers with `web` and `auth` middleware. The next time that modal opens on that tab, the skeleton and the real modal start at the remembered size.
 
 ```php
 'size_cache' => [

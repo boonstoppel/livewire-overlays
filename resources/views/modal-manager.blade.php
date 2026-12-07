@@ -3,7 +3,7 @@
     use Illuminate\Support\Js;
     use Illuminate\Support\Str;
 
-    /** @var array<string, array{id_argument: string, tabs: array<string, string>}> $previews */
+    /** @var array<string, array{tabs: array<string, string>}> $previews */
     $previews = (array) config('livewire-overlays.previews', []);
     $cacheEnabled = (bool) config('livewire-overlays.size_cache.enabled', true);
     $savedSizes = $cacheEnabled && auth()->id() ? app(OverlaySizeStore::class)->forUser((int) auth()->id()) : [];
