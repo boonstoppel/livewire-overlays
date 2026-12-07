@@ -1,0 +1,26 @@
+{
+    "name": "boonstoppel/livewire-overlays",
+    "description": "Clean, stackable Livewire 4 modals, slide-overs, instant skeleton previews, Redis per-tab size memory, and inline @mentions.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "illuminate/contracts": "^11.0|^12.0",
+        "illuminate/http": "^11.0|^12.0",
+        "illuminate/support": "^11.0|^12.0",
+        "livewire/livewire": "^3.5|^4.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Boonstoppel\\LivewireOverlays\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Boonstoppel\\LivewireOverlays\\LivewireOverlaysServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable"
+}
