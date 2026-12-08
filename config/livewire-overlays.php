@@ -48,14 +48,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Instant Tab Skeleton Previews
+    | Instant Skeleton Previews
     |--------------------------------------------------------------------------
     |
-    | Map Livewire modal component names to their entity ID argument and tab
-    | definitions (`tabName => fluxIconName`) so opening them renders an
-    | instant client-side preview while the server mounts the component.
+    | Every modal shows a skeleton at once while the server mounts it, so a
+    | click never waits on the round trip. Map a component name to its tabs
+    | (`tabName => fluxIconName`) for a skeleton with the real tab bar, give
+    | it a `size` for the skeleton's width before one has been remembered,
+    | or set it to `false` to open it without a preview. Set
+    | `default_preview` to `false` to preview only the listed modals.
     |
     */
+    'default_preview' => true,
+
     'previews' => [],
 
     /*

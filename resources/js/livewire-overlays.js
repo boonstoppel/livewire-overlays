@@ -39,12 +39,16 @@ function measureTextareaCaret(textarea, position) {
 window.createLivewireOverlayController = function ({
     channel,
     previews = {},
+    defaultPreview = true,
+    defaultSizeClass = '',
     initialSizes = {},
     sizeEndpoint = null,
 }) {
     return {
         channel,
         previewConfig: previews,
+        defaultPreview,
+        defaultSizeClass,
         sizes: { ...initialSizes },
         sizeEndpoint,
         unsavedSizes: {},
@@ -130,13 +134,25 @@ window.createLivewireOverlayController = function ({
             return liveTab || this.tabsByInstance[id] || null;
         },
 
-        sizeKey(component, args, tabOverride = null) {
+        /*
+         * The preview settings for a component: its entry under `previews`, the generic skeleton when it has none
+         * and default previews are on, or null when it opens without a preview (`false`).
+         */
+        previewFor(component) {
             const config = this.previewConfig[component];
+            if (config === false || (!config && !this.defaultPreview)) {
+                return null;
+            }
+            return config && typeof config === 'object' ? config : {};
+        },
+
+        sizeKey(component, args, tabOverride = null) {
+            const config = this.previewFor(component);
             if (!config) {
                 return null;
             }
-            const defaultTab = Object.keys(config.tabs || {})[0] || 'default';
-            const tab = tabOverride || args?.tab || defaultTab;
+            const tabs = Object.keys(config.tabs || {});
+            const tab = tabs.length ? tabOverride || args?.tab || tabs[0] : 'default';
             return {
                 key: `${component}:${tab}`,
                 tab,
@@ -157,9 +173,14 @@ window.createLivewireOverlayController = function ({
                 return;
             }
 
+            const config = this.previewFor(component);
+            const tabbed = Object.keys(config.tabs || {}).length > 0;
+
             this.pending = {
                 component,
-                tab: target.tab,
+                tabbed,
+                tab: tabbed ? target.tab : null,
+                sizeClass: config.sizeClass || (tabbed ? 'lo-size-3xl' : this.defaultSizeClass),
                 size: this.sizes[target.key] ?? null,
             };
             this.activatedId = null;

@@ -3,8 +3,16 @@
     use Illuminate\Support\Js;
     use Illuminate\Support\Str;
 
-    /** @var array<string, array{tabs: array<string, string>}> $previews */
-    $previews = (array) config('livewire-overlays.previews', []);
+    $sizeClasses = (array) config('livewire-overlays.sizes', []);
+    $defaultSizeClass = (string) ($sizeClasses[(string) config('livewire-overlays.modal.default_size', '2xl')] ?? '');
+
+    /** @var array<string, false|array{tabs?: array<string, string>, size?: string, sizeClass?: string}> $previews */
+    $previews = collect((array) config('livewire-overlays.previews', []))
+        ->map(fn (mixed $preview): array|false => is_array($preview)
+            ? $preview + ['sizeClass' => (string) ($sizeClasses[$preview['size'] ?? ''] ?? '')]
+            : false)
+        ->all();
+    $tabbedPreviews = array_filter($previews, fn (array|false $preview): bool => is_array($preview) && ! empty($preview['tabs']));
     $cacheEnabled = (bool) config('livewire-overlays.size_cache.enabled', true);
     $savedSizes = $cacheEnabled && auth()->id() ? app(OverlaySizeStore::class)->forUser((int) auth()->id()) : [];
     $routeName = (string) config('livewire-overlays.size_cache.route_name', 'livewire-overlays.sizes.store');
@@ -15,6 +23,8 @@
     x-data="createLivewireOverlayController({
         channel: 'modal',
         previews: {{ Js::from((object) $previews) }},
+        defaultPreview: {{ Js::from((bool) config('livewire-overlays.default_preview', true)) }},
+        defaultSizeClass: {{ Js::from($defaultSizeClass) }},
         initialSizes: {{ Js::from((object) $savedSizes) }},
         sizeEndpoint: {{ Js::from($sizeEndpoint) }},
     })"
@@ -62,12 +72,12 @@
             <template x-if="pending">
                 <div
                     x-ref="pendingPreview"
-                    class="lo-modal-panel lo-size-3xl"
-                    x-bind:class="pending.size ? '[&_.min-h-120]:min-h-0' : ''"
+                    class="lo-modal-panel"
+                    x-bind:class="[pending.sizeClass, pending.size ? '[&_.min-h-120]:min-h-0 [&_.min-h-48]:min-h-0' : '']"
                     x-bind:style="pending.size ? { maxWidth: pending.size.width + 'px' } : {}"
                     aria-busy="true"
                 >
-                    @foreach ($previews as $component => $config)
+                    @foreach ($tabbedPreviews as $component => $config)
                         <template x-if="pending.component === '{{ $component }}'">
                             <x-overlays::modal x-bind:style="pending.size ? { height: pending.size.height + 'px' } : {}">
                                 <x-slot name="header">
@@ -112,6 +122,31 @@
                             </x-overlays::modal>
                         </template>
                     @endforeach
+
+                    <template x-if="! pending.tabbed">
+                        <x-overlays::modal min-height-class="min-h-48" x-bind:style="pending.size ? { height: pending.size.height + 'px' } : {}">
+                            <x-slot name="header">
+                                <flux:skeleton.group animate="shimmer" class="pb-3">
+                                    <flux:skeleton.line class="w-40" />
+                                </flux:skeleton.group>
+                            </x-slot>
+
+                            <flux:skeleton.group animate="shimmer" class="grid gap-y-4 px-2 pt-2">
+                                @foreach (range(1, 2) as $field)
+                                    <div class="space-y-2">
+                                        <flux:skeleton.line class="w-24" />
+                                        <flux:skeleton class="h-8 rounded-lg" />
+                                    </div>
+                                @endforeach
+                            </flux:skeleton.group>
+
+                            <x-slot name="buttons">
+                                <div class="flex w-full justify-end">
+                                    <flux:button size="sm" x-on:click="cancelPending()">{{ __('Close') }}</flux:button>
+                                </div>
+                            </x-slot>
+                        </x-overlays::modal>
+                    </template>
                 </div>
             </template>
         </div>
