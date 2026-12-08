@@ -73,7 +73,7 @@
                 <div
                     x-ref="pendingPreview"
                     class="lo-modal-panel"
-                    x-bind:class="[pending.sizeClass, pending.size ? '[&_.min-h-120]:min-h-0 [&_.min-h-48]:min-h-0' : '']"
+                    x-bind:class="[pending.sizeClass, pending.size ? '[&_.min-h-120]:min-h-0' : '']"
                     x-bind:style="pending.size ? { maxWidth: pending.size.width + 'px' } : {}"
                     aria-busy="true"
                 >
@@ -124,28 +124,12 @@
                     @endforeach
 
                     <template x-if="! pending.tabbed">
-                        <x-overlays::modal min-height-class="min-h-48" x-bind:style="pending.size ? { height: pending.size.height + 'px' } : {}">
-                            <x-slot name="header">
-                                <flux:skeleton.group animate="shimmer" class="pb-3">
-                                    <flux:skeleton.line class="w-40" />
-                                </flux:skeleton.group>
-                            </x-slot>
-
-                            <flux:skeleton.group animate="shimmer" class="grid gap-y-4 px-2 pt-2">
-                                @foreach (range(1, 2) as $field)
-                                    <div class="space-y-2">
-                                        <flux:skeleton.line class="w-24" />
-                                        <flux:skeleton class="h-8 rounded-lg" />
-                                    </div>
-                                @endforeach
-                            </flux:skeleton.group>
-
-                            <x-slot name="buttons">
-                                <div class="flex w-full justify-end">
-                                    <flux:button size="sm" x-on:click="cancelPending()">{{ __('Close') }}</flux:button>
-                                </div>
-                            </x-slot>
-                        </x-overlays::modal>
+                        <div
+                            class="bg-white"
+                            x-bind:class="pending.size ? '' : 'h-48'"
+                            x-bind:style="pending.size ? { height: pending.size.height + 'px' } : {}"
+                            x-on:click.outside="cancelPending()"
+                        ></div>
                     </template>
                 </div>
             </template>

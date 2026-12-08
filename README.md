@@ -5,7 +5,7 @@ Stackable modals and slide-overs for Livewire 3 and 4. Any Livewire component ca
 Features:
 
 - **Stacking.** Open a modal from inside another modal. Closing the top one brings back the one below, with its state intact.
-- **Instant skeleton previews.** Every modal shows a placeholder as soon as it's clicked (tabbed modals with their real tabs), then swaps in the real component when it has loaded.
+- **Instant skeleton previews.** Every modal shows an empty panel as soon as it's clicked (tabbed modals a skeleton with their real tabs), then swaps in the real component when it has loaded.
 - **Size memory.** The package remembers each modal's size per entity and tab, per user, in Redis or another cache, so the next opening starts at the right size instead of jumping.
 - **Slide-overs** that come in from the right.
 - **@mentions:** a small Alpine dropdown for any textarea.
@@ -340,7 +340,7 @@ The defaults come from `config/livewire-overlays.php`. A component's own `behavi
 
 ## Instant skeleton previews
 
-A modal takes a server round trip before it appears. So every modal shows a skeleton straight away: a title line, a few fields and a Close button, at the modal's remembered size, or else the default modal size. The real component then swaps in, without a jump if its size has been remembered.
+A modal takes a server round trip before it appears. So every modal shows an empty panel straight away, at the modal's remembered size, or else the default modal width. Escape or a click outside it cancels the opening. The real component then swaps in, without a jump if its size has been remembered.
 
 For modals with tabs, register the tabs in `config/livewire-overlays.php` under `previews`, and the skeleton shows the real tab bar with the tab that is about to open highlighted. Any entry can also give a `size` (`'4xl'`) for the skeleton's width before one has been remembered, and `false` opens that modal without a preview, for example one that shows its own:
 
