@@ -331,6 +331,10 @@ window.createLivewireOverlayController = function ({
             this.cancelled = false;
 
             setTimeout(() => {
+                if (this.open) {
+                    return;
+                }
+
                 this.visible = false;
                 this.activeId = null;
                 this.sizeClass = '';
