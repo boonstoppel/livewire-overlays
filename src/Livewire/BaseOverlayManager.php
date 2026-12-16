@@ -5,6 +5,7 @@ namespace Boonstoppel\LivewireOverlays\Livewire;
 use BackedEnum;
 use Illuminate\Contracts\View\View;
 use InvalidArgumentException;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\Mechanisms\ComponentRegistry;
 use ReflectionMethod;
@@ -12,11 +13,13 @@ use ReflectionNamedType;
 
 abstract class BaseOverlayManager extends Component
 {
+    #[Locked]
     public ?string $activeId = null;
 
     /**
      * @var array<string, array{name: string, arguments: array<string, mixed>, behavior: array<string, mixed>, attributes: array<string, mixed>}>
      */
+    #[Locked]
     public array $instances = [];
 
     abstract protected function overlayChannel(): string;
