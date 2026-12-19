@@ -6,7 +6,7 @@
     $sizeClasses = (array) config('livewire-overlays.sizes', []);
     $defaultSizeClass = (string) ($sizeClasses[(string) config('livewire-overlays.modal.default_size', '2xl')] ?? '');
 
-    /** @var array<string, false|array{tabs?: array<string, string>, size?: string, sizeClass?: string}> $previews */
+    /** @var array<string, false|array{tabs?: array<string, string>, size?: string, sizeClass?: string, className?: string}> $previews */
     $previews = collect((array) config('livewire-overlays.previews', []))
         ->map(fn (mixed $preview): array|false => is_array($preview)
             ? $preview + ['sizeClass' => (string) ($sizeClasses[$preview['size'] ?? ''] ?? '')]
@@ -79,7 +79,7 @@
                 >
                     @foreach ($tabbedPreviews as $component => $config)
                         <template x-if="pending.component === '{{ $component }}'">
-                            <x-overlays::modal x-bind:style="pending.size ? { height: pending.size.height + 'px' } : {}">
+                            <x-overlays::modal :className="$config['className'] ?? ''" x-bind:style="pending.size ? { height: pending.size.height + 'px' } : {}">
                                 <x-slot name="header">
                                     <div class="pointer-events-none">
                                         <flux:tabs>
