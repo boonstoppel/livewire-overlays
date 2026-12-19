@@ -25,7 +25,7 @@ class LivewireOverlaysServiceProvider extends ServiceProvider
         Livewire::component('overlay-modals', ModalManager::class);
         Livewire::component('overlay-slide-overs', SlideOverManager::class);
 
-        if (config('livewire-overlays.size_cache.enabled', true)) {
+        if (config('livewire-overlays.size_cache.enabled', true) && ! $this->app->routesAreCached()) {
             Route::middleware(['web', 'auth'])
                 ->post(
                     (string) config('livewire-overlays.size_cache.route', '/livewire-overlays/sizes'),

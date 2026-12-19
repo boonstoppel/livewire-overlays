@@ -2,26 +2,13 @@
 
 namespace Boonstoppel\LivewireOverlays;
 
+use Boonstoppel\LivewireOverlays\Concerns\ConfiguresOverlay;
 use Boonstoppel\LivewireOverlays\Contracts\ModalContract;
 use Livewire\Component;
 
 abstract class Modal extends Component implements ModalContract
 {
-    /**
-     * @return array<string, mixed>
-     */
-    public static function behavior(): array
-    {
-        return [];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public static function attributes(): array
-    {
-        return [];
-    }
+    use ConfiguresOverlay;
 
     public function close(bool $force = false): void
     {

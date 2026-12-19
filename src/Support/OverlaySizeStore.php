@@ -7,7 +7,19 @@ use Illuminate\Support\Facades\Cache;
 
 class OverlaySizeStore
 {
+    public const MIN_WIDTH = 200;
+
+    public const MAX_WIDTH = 4000;
+
+    public const MIN_HEIGHT = 150;
+
+    public const MAX_HEIGHT = 4000;
+
+    public const MAX_ENTRIES_PER_REQUEST = 20;
+
     private const KEY_PATTERN = '/^[a-z0-9._-]+:[a-z][a-z0-9_-]*$/i';
+
+    private const MAX_KEY_LENGTH = 120;
 
     /**
      * @return array<string, array{width: int, height: int}>
@@ -45,7 +57,7 @@ class OverlaySizeStore
         $valid = [];
 
         foreach ($sizes as $key => $size) {
-            if (! is_string($key) || strlen($key) > 120 || preg_match(self::KEY_PATTERN, $key) !== 1) {
+            if (! is_string($key) || strlen($key) > self::MAX_KEY_LENGTH || preg_match(self::KEY_PATTERN, $key) !== 1) {
                 continue;
             }
 
@@ -56,7 +68,7 @@ class OverlaySizeStore
             $width = (int) $size['width'];
             $height = (int) $size['height'];
 
-            if ($width < 200 || $width > 4000 || $height < 150 || $height > 4000) {
+            if (! $this->withinBounds($width, $height)) {
                 continue;
             }
 
@@ -84,6 +96,12 @@ class OverlaySizeStore
     public static function cacheKey(int $userId): string
     {
         return "modal_sizes:user:{$userId}";
+    }
+
+    private function withinBounds(int $width, int $height): bool
+    {
+        return $width >= self::MIN_WIDTH && $width <= self::MAX_WIDTH
+            && $height >= self::MIN_HEIGHT && $height <= self::MAX_HEIGHT;
     }
 
     private function cache(): Repository

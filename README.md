@@ -21,6 +21,8 @@ Features:
 - [Size memory](#size-memory)
 - [@mentions in a textarea](#mentions-in-a-textarea)
 - [Events](#events)
+- [Examples](#examples)
+- [Testing](#testing)
 - [Configuration](#configuration)
 - [Customizing the views](#customizing-the-views)
 
@@ -302,7 +304,15 @@ class SceneHistory extends SlideOver
 </flux:button>
 ```
 
-To close one, call `$this->close()`, or dispatch `slide-over.close`.
+To close one, call `$this->close()`, or dispatch `slide-over.close`. Open one from JavaScript or PHP the same way as a modal:
+
+```js
+Livewire.dispatch('slide-over.open', { component: 'scenes.scene-history', arguments: { sceneId: 3 } });
+```
+
+```php
+$this->dispatch('slide-over.open', component: 'scenes.scene-history', arguments: ['sceneId' => 3]);
+```
 
 ## Behavior and size
 
@@ -425,7 +435,7 @@ To read the stored sizes yourself, for example in a test:
 use Boonstoppel\LivewireOverlays\Support\OverlaySizeStore;
 
 app(OverlaySizeStore::class)->forUser($user->id);
-// ['characters.character-edit-modal:7:image' => ['width' => 768, 'height' => 584], ...]
+// ['characters.character-edit-modal:image' => ['width' => 768, 'height' => 584], ...]
 ```
 
 ## @mentions in a textarea
@@ -511,6 +521,126 @@ For example, to clear something on the page once every modal has closed:
 Livewire.on('modal.closed', () => {
     history.replaceState(null, '', location.pathname);
 });
+```
+
+## Examples
+
+### A confirmation modal
+
+A small modal that asks first, then tells the opener what was decided. Passing `size` and `minHeightClass` keeps it compact:
+
+```php
+class ConfirmDeleteModal extends Modal
+{
+    public function mount(public int $projectId, public string $name = ''): void {}
+
+    public static function attributes(): array
+    {
+        return ['size' => 'md'];
+    }
+
+    public function confirm(): void
+    {
+        $this->dispatch('project-deletion-confirmed', projectId: $this->projectId);
+        $this->close();
+    }
+
+    public function render(): View
+    {
+        return view('livewire.projects.confirm-delete-modal');
+    }
+}
+```
+
+```blade
+<x-overlays::modal title="Delete project" minHeightClass="min-h-0">
+    <p>Delete <strong>{{ $name }}</strong>? This cannot be undone.</p>
+
+    <x-slot name="buttons">
+        <div class="flex justify-end gap-2">
+            <flux:button wire:click="close">Cancel</flux:button>
+            <flux:button variant="danger" wire:click="confirm">Delete</flux:button>
+        </div>
+    </x-slot>
+</x-overlays::modal>
+```
+
+The page that opened it listens with `#[On('project-deletion-confirmed')]` on a Livewire method.
+
+### Refreshing the page behind a modal
+
+Dispatch an event from the modal on save, and listen for it in the component that shows the data. Livewire re-renders it, and the modal below (if any) keeps its state:
+
+```php
+// In the modal
+$this->dispatch('project-updated');
+$this->close();
+
+// In the list component
+#[On('project-updated')]
+public function refresh(): void {}
+```
+
+### Opening with a different size or behavior per call
+
+The same modal can be a narrow dialog in one place and a wide editor in another:
+
+```blade
+<flux:button wire:click="$dispatch('modal.open', {
+    component: 'projects.edit-project-modal',
+    arguments: { projectId: {{ $project->id }} },
+    attributes: { size: '5xl' },
+    behavior: { 'close-on-backdrop-click': false },
+})">Edit in full</flux:button>
+```
+
+### Adding your own sizes
+
+Add the name to `sizes` in the published config and define its class in your CSS:
+
+```php
+'sizes' => [
+    // ...
+    'wide' => 'lo-size-wide',
+],
+```
+
+```css
+.lo-size-wide { max-width: 90rem; }
+```
+
+Then use `attributes: { size: 'wide' }` or return `['size' => 'wide']` from `attributes()`.
+
+## Testing
+
+The managers are ordinary Livewire components, so test them with `Livewire::test()`. Register your modal's name first if your test does not auto-discover it:
+
+```php
+use Boonstoppel\LivewireOverlays\Livewire\ModalManager;
+use Livewire\Livewire;
+
+it('opens the edit modal', function () {
+    Livewire::test(ModalManager::class)
+        ->call('openOverlay', 'projects.edit-project-modal', ['projectId' => 42])
+        ->assertCount('instances', 1);
+});
+
+it('closes the edit modal after saving', function () {
+    Livewire::test(EditProjectModal::class, ['projectId' => 42])
+        ->set('name', 'Renamed')
+        ->call('save')
+        ->assertDispatched('project-updated')
+        ->assertDispatched('modal.close');
+});
+```
+
+Opening something that is not a modal (or does not exist) throws an `InvalidArgumentException`. In your own tests the size memory uses the `array` cache store whenever `cache.default` is `array`, so no Redis is needed.
+
+To run this package's own tests:
+
+```bash
+composer install
+composer test
 ```
 
 ## Configuration

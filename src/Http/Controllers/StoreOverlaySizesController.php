@@ -11,7 +11,7 @@ class StoreOverlaySizesController extends Controller
 {
     public function __invoke(StoreOverlaySizesRequest $request, OverlaySizeStore $store): JsonResponse
     {
-        $store->remember((int) $request->user()->id, $request->validated('sizes'));
+        $store->remember((int) $request->user()->getAuthIdentifier(), $request->validated('sizes'));
 
         return response()->json(['saved' => true]);
     }

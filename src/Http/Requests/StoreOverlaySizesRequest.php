@@ -2,6 +2,7 @@
 
 namespace Boonstoppel\LivewireOverlays\Http\Requests;
 
+use Boonstoppel\LivewireOverlays\Support\OverlaySizeStore;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -18,10 +19,10 @@ class StoreOverlaySizesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'sizes' => ['required', 'array', 'min:1', 'max:20'],
+            'sizes' => ['required', 'array', 'min:1', 'max:'.OverlaySizeStore::MAX_ENTRIES_PER_REQUEST],
             'sizes.*' => ['required', 'array'],
-            'sizes.*.width' => ['required', 'integer', 'min:200', 'max:4000'],
-            'sizes.*.height' => ['required', 'integer', 'min:150', 'max:4000'],
+            'sizes.*.width' => ['required', 'integer', 'min:'.OverlaySizeStore::MIN_WIDTH, 'max:'.OverlaySizeStore::MAX_WIDTH],
+            'sizes.*.height' => ['required', 'integer', 'min:'.OverlaySizeStore::MIN_HEIGHT, 'max:'.OverlaySizeStore::MAX_HEIGHT],
         ];
     }
 
