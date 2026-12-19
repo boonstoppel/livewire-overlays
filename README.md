@@ -11,6 +11,8 @@ Features:
 - **@mentions:** a small Alpine dropdown for any textarea.
 - Escape and backdrop-click closing, a focus trap, and sizes from `xs` to `7xl` plus `fullscreen`.
 
+![A modal over a blurred page](docs/screenshots/modal.png)
+
 ## Contents
 
 - [Installation](#installation)
@@ -239,6 +241,8 @@ Livewire.dispatch('modal.close', { force: true });
 
 Escape and clicking the backdrop also close the top modal, unless its behavior turns that off.
 
+![A confirmation modal opened from the edit modal](docs/screenshots/confirm-modal.png)
+
 ### Stacking
 
 Opening a modal while another is open puts the new one on top:
@@ -255,6 +259,8 @@ Closing the character modal brings the scene modal back exactly as it was. Openi
 ## Slide-overs
 
 Slide-overs work the same way, with their own base class, events and layout component.
+
+![A slide-over coming in from the right](docs/screenshots/slide-over.png)
 
 ```php
 <?php
