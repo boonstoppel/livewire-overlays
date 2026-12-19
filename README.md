@@ -30,16 +30,7 @@ Features:
 
 ## Installation
 
-The repository is private, so add it as a VCS repository first. Composer needs a GitHub token that can read it, either in `auth.json` or `COMPOSER_AUTH`:
-
-```json
-"repositories": {
-    "livewire-overlays": {
-        "type": "vcs",
-        "url": "https://github.com/boonstoppel/livewire-overlays"
-    }
-}
-```
+Install it with Composer:
 
 ```bash
 composer require boonstoppel/livewire-overlays
