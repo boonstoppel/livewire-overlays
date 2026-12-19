@@ -6,7 +6,7 @@
     $sizeClasses = (array) config('livewire-overlays.sizes', []);
     $defaultSizeClass = (string) ($sizeClasses[(string) config('livewire-overlays.modal.default_size', '2xl')] ?? '');
 
-    /** @var array<string, false|array{tabs?: array<string, string>, size?: string, sizeClass?: string, className?: string}> $previews */
+    /** @var array<string, false|array{tabs?: array<string, string|array{icon?: string, label?: string}>, size?: string, sizeClass?: string, className?: string}> $previews */
     $previews = collect((array) config('livewire-overlays.previews', []))
         ->map(fn (mixed $preview): array|false => is_array($preview)
             ? $preview + ['sizeClass' => (string) ($sizeClasses[$preview['size'] ?? ''] ?? '')]
@@ -83,13 +83,13 @@
                                 <x-slot name="header">
                                     <div class="pointer-events-none">
                                         <flux:tabs>
-                                            @foreach ($config['tabs'] as $tab => $icon)
+                                            @foreach ($config['tabs'] as $tab => $tabConfig)
                                                 <flux:tab
                                                     :name="$tab"
-                                                    :icon="$icon"
+                                                    :icon="is_array($tabConfig) ? ($tabConfig['icon'] ?? null) : $tabConfig"
                                                     x-bind:data-selected="(pending.tab ?? '{{ array_key_first($config['tabs']) }}') === '{{ $tab }}'"
                                                 >
-                                                    {{ Str::headline($tab) }}
+                                                    {{ is_array($tabConfig) && isset($tabConfig['label']) ? __($tabConfig['label']) : Str::headline($tab) }}
                                                 </flux:tab>
                                             @endforeach
                                         </flux:tabs>

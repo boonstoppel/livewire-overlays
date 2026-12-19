@@ -358,7 +358,7 @@ The defaults come from `config/livewire-overlays.php`. A component's own `behavi
 
 A modal takes a server round trip before it appears. So every modal shows an empty panel straight away, at the modal's remembered size, or else the default modal width. Escape or a click outside it cancels the opening. The real component then swaps in, without a jump if its size has been remembered.
 
-For modals with tabs, register the tabs in `config/livewire-overlays.php` under `previews`, and the skeleton shows the real tab bar with the tab that is about to open highlighted. Any entry can also give a `className` for the skeleton's modal (use the same one as the real modal, for example a taller `max-h-[90vh]!`, so a remembered height is not cut short), and a `size` (`'4xl'`) for the skeleton's width before one has been remembered, and `false` opens that modal without a preview, for example one that shows its own:
+For modals with tabs, register the tabs in `config/livewire-overlays.php` under `previews`, and the skeleton shows the real tab bar with the tab that is about to open highlighted. A tab is labelled with its name as a headline (`image` becomes Image); give `['icon' => ..., 'label' => ...]` when the real tab says something else. Any entry can also give a `className` for the skeleton's modal (use the same one as the real modal, for example a taller `max-h-[90vh]!`, so a remembered height is not cut short), and a `size` (`'4xl'`) for the skeleton's width before one has been remembered, and `false` opens that modal without a preview, for example one that shows its own:
 
 ```php
 'previews' => [
@@ -369,6 +369,8 @@ For modals with tabs, register the tabs in `config/livewire-overlays.php` under 
             'character' => 'cog-6-tooth',
             'image' => 'photo',
             'notes' => 'paper-clip',
+            // A tab whose label is not its name gives both.
+            'relationships' => ['icon' => 'user-group', 'label' => 'Family'],
         ],
     ],
     'images.lightbox-modal' => false,
